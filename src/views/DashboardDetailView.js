@@ -4,6 +4,7 @@ import {apiClient} from "../lib/ApiClient.js";
 import {authManager} from "../lib/AuthManager.js";
 import {MetricReader} from "../lib/MetricReader.js";
 import {SENSOR_TYPES} from "../config/sensor_types.js";
+import {withHistoryTrigger} from "../components/HistoryModal.js";
 
 /**
  * Render dashboard detail view
@@ -51,6 +52,21 @@ export async function renderDashboardDetailView(params) {
             `;
             addSectionBtn.onclick = () => showAddSectionDialog(dashboard);
             pageActions.appendChild(addSectionBtn);
+        }
+
+        const hasWidgets = dashboard.getSections().some(section => section.widgets?.length);
+        if (hasWidgets) {
+            const historyLink = document.createElement('a');
+            historyLink.className = 'btn-secondary';
+            historyLink.href = `/#/dashboard/${dashboard.id}/history`;
+            historyLink.innerHTML = `
+                <svg class="icon-medium btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v18h18"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 14l3-3 3 3 5-6"/>
+                </svg>
+                <span>${i18n.t('VIEW_HISTORY')}</span>
+            `;
+            pageActions.appendChild(historyLink);
         }
 
         header.appendChild(pageActions);
@@ -228,6 +244,7 @@ async function renderWidget(widget, section, dashboard, isAuthenticated) {
         const metricElement = metricReader.createComponent(sensorData);
 
         widgetElement.appendChild(metricElement);
+        withHistoryTrigger(metricElement, widget.stationId, sensorData, widgetElement);
 
         // Add delete button for authenticated users
         if (isAuthenticated) {

@@ -12,4 +12,5 @@
 @import "./partials/footer.css";
 @import "./partials/header.css";
 @import "./views/dashboard-detail.css";
+@import "./views/history.css";
 @import "./views/widget-showcase.css";

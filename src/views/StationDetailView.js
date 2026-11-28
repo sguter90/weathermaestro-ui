@@ -7,43 +7,8 @@ import {SensorGroup} from "../components/SensorGroup.js";
 import {SENSOR_TYPES, SENSOR_GROUPS} from "../config/sensor_types.js";
 import {StationStatus, STATUS_ACTIVE, STATUS_DELAYED, STATUS_OFFLINE} from "../components/StationStatus.js";
 import {uiConfigManager} from "../lib/UiConfigManager.js";
-
-/**
- * Group sensors by location
- * @param {Array} sensors - Array of SensorData objects
- * @returns {Object} Grouped sensors by location
- */
-function groupSensorsByLocation(sensors) {
-    return sensors.reduce((groups, sensor) => {
-        if (!sensor.enabled) {
-            return groups;
-        }
-        const location = sensor.location || 'Unknown';
-        if (!groups[location]) {
-            groups[location] = [];
-        }
-        groups[location].push(sensor);
-        return groups;
-    }, {});
-}
-
-/**
- * Sort sensors within a group by predefined type order
- * @param {Array} sensors - Array of SensorData objects
- * @returns {Array} Sorted sensors
- */
-function sortSensorsByTypeOrder(sensors) {
-    return sensors.sort((a, b) => {
-        const indexA = SENSOR_TYPES.findIndex(type => type.name === a.sensorType);
-        const indexB = SENSOR_TYPES.findIndex(type => type.name === b.sensorType);
-
-        // If type not in order list, put it at the end
-        const orderA = indexA === -1 ? SENSOR_TYPES.length : indexA;
-        const orderB = indexB === -1 ? SENSOR_TYPES.length : indexB;
-
-        return orderA - orderB;
-    });
-}
+import {groupSensorsByLocation, sortSensorsByTypeOrder} from "../lib/SensorUtils.js";
+import {withHistoryTrigger} from "../components/HistoryModal.js";
 
 /**
  * Get sensors grouped by category
@@ -116,10 +81,13 @@ export async function renderStationDetailView(params) {
         container.innerHTML = `
             <div class="page-header">
                 <div>
-                    <h1 class="page-header">${station.getDisplayName()}</h1>
+                    <div class="page-title-row">
+                        <h1 class="page-header">${station.getDisplayName()}</h1>
+                        <div class="station-status-section"></div>
+                    </div>
                     <p>${i18n.t('LAST_UPDATE') || 'Last Update'}: ${hasData ? dateFormatter.formatDateTime(new Date(station.latestData[0].dateUTC)) : 'N/A'}</p>
                 </div>
-                <div class="station-status-section page-actions"></div>
+                <div class="station-actions page-actions"></div>
             </div>
         `;
 
@@ -127,6 +95,18 @@ export async function renderStationDetailView(params) {
         const statusElement = new StationStatus();
         statusElement.status = status;
         container.querySelector('.station-status-section').appendChild(statusElement);
+
+        const historyLink = document.createElement('a');
+        historyLink.className = 'btn-secondary';
+        historyLink.href = `/#/station/${station.id}/history`;
+        historyLink.innerHTML = `
+            <svg class="icon-medium btn-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3v18h18"/>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 14l3-3 3 3 5-6"/>
+            </svg>
+            <span>${i18n.t('VIEW_HISTORY')}</span>
+        `;
+        container.querySelector('.station-actions').appendChild(historyLink);
 
         // Group and sort sensors
         const groupedSensors = groupSensorsByLocation(station.sensors);
@@ -157,7 +137,7 @@ export async function renderStationDetailView(params) {
             sortedSensors.forEach(sensor => {
                 const widget = metricReader.createComponent(sensor);
                 if (widget) {
-                    sensorsGrid.appendChild(widget);
+                    sensorsGrid.appendChild(withHistoryTrigger(widget, station.id, sensor));
                 }
             });
 

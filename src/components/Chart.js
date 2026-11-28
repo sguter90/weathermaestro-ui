@@ -197,18 +197,25 @@ export class Chart extends MetricCard {
                         </h3>
                         <p class="subtitle">${this.subtitle}</p>
                     </div>
-                    <div class="time-range-buttons">
-                        ${this.renderTimeRangeButtons()}
-                    </div>
+                    ${this.timeRanges?.length ? html`
+                        <div class="time-range-buttons">
+                            ${this.renderTimeRangeButtons()}
+                        </div>
+                    ` : ''}
                 </div>
 
                 <div class="chart-container">
-                    ${this.chartType === 'bar' ? this.renderBarChart() : this.renderLineChart()}
+                    ${this.renderChartBody()}
                 </div>
 
                 ${this.renderStats()}
             </div>
         `;
+    }
+
+    /** Extension point for subclasses (see HistoryChart). */
+    renderChartBody() {
+        return this.chartType === 'bar' ? this.renderBarChart() : this.renderLineChart();
     }
 
     renderBarChart() {

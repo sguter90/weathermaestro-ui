@@ -3,10 +3,27 @@ import {StationData} from '../model/StationData.js';
 import {SensorData} from '../model/SensorData.js';
 import {ReadingData} from '../model/ReadingData.js';
 import {DashboardData} from "../model/DashboardData.js";
+import {INTERVAL_SECONDS} from "../config/history_ranges.js";
 
 /**
  * API Client class for handling all API requests
  */
+const READINGS_LIMIT = 10000;
+
+/** Round a Date down to the whole minute (improves backend cache hits). */
+function roundToMinute(date) {
+    return new Date(Math.floor(date.getTime() / 60000) * 60000);
+}
+
+/** Split an array into chunks of `size`. */
+function chunk(items, size) {
+    const chunks = [];
+    for (let i = 0; i < items.length; i += size) {
+        chunks.push(items.slice(i, i + size));
+    }
+    return chunks;
+}
+
 class ApiClient {
     constructor() {
         this.baseUrl = appConfig.getConfig('API_BASE_URL');
@@ -115,13 +132,21 @@ class ApiClient {
     }
 
     /**
+     * Fetches station meta data only (no sensors, no latest readings)
+     * @param {string} stationId The station ID
+     * @returns {Promise<StationData>}
+     */
+    async getStationMeta(stationId) {
+        return new StationData(await this.callApi(`/stations/${stationId}`));
+    }
+
+    /**
      * Fetches a single weather station with its latest readings
      * @param {string} stationId The station ID
      * @returns {Promise<StationData>} Station data with latest readings
      */
     async getStation(stationId) {
-        const data = await this.callApi(`/stations/${stationId}`);
-        const station = new StationData(data);
+        const station = await this.getStationMeta(stationId);
 
         // Load latest readings
         try {
@@ -209,26 +234,36 @@ class ApiClient {
     }
 
     /**
-     * Fetches aggregated data for charts
-     * @param {string} stationId The station ID
-     * @param {string} sensorType Sensor type to aggregate
-     * @param {string} interval Aggregation interval (1h, 6h, 1d, etc.)
-     * @param {string} func Aggregation function (avg, min, max)
-     * @param {object} timeRange Time range {start, end}
-     * @returns {Promise<Array>} Aggregated data points
+     * Fetches aggregated history for many sensors (ascending time order).
+     * Sensor ids are split into chunks so that no request can exceed the row
+     * limit; a truncated response still throws instead of returning a partial chart.
+     * @param {string} stationId
+     * @param {string[]} sensorIds
+     * @param {{start: Date, end: Date, interval: string, func?: string}} options
+     * @returns {Promise<ReadingData[]>}
      */
-    async getAggregatedData(stationId, sensorType, interval = '1h', func = 'avg', timeRange = {}) {
-        const readingsResponse = await this.getReadings({
-            station_id: stationId,
-            sensor_type: sensorType,
-            aggregate: interval,
-            aggregate_func: func,
-            group_by: 'sensor',
-            order: 'asc',
-            ...timeRange
-        });
+    async getHistoryReadings(stationId, sensorIds, {start, end, interval, func = 'avg'}) {
+        const bucketsPerSensor = Math.ceil((end - start) / 1000 / INTERVAL_SECONDS[interval]) + 1;
+        const sensorsPerRequest = Math.max(1, Math.floor(READINGS_LIMIT / bucketsPerSensor));
 
-        return readingsResponse.data;
+        const responses = await Promise.all(chunk(sensorIds, sensorsPerRequest).map(ids =>
+            this.getReadings({
+                station_id: stationId,
+                sensor_id: ids.join(','),
+                start: roundToMinute(start).toISOString(),
+                end: roundToMinute(end).toISOString(),
+                aggregate: interval,
+                aggregate_func: func,
+                group_by: 'sensor',
+                order: 'asc',
+                limit: READINGS_LIMIT,
+            })
+        ));
+
+        if (responses.some(response => response.hasMore)) {
+            throw new Error('History response truncated');
+        }
+        return responses.flatMap(response => response.data);
     }
 
     /**

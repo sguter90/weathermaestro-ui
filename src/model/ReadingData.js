@@ -4,14 +4,15 @@
  */
 export class ReadingData {
     constructor(data) {
-        if (data.min_value) {
-            // Aggregated response format
+        if ('dateutc' in data) {
+            // Aggregated response format (the backend omits zero-valued fields
+            // such as min_value/max_value, so a missing extreme means 0)
             this.sensorId = data.sensor_id;
             this.dateUTC = data.dateutc ? new Date(data.dateutc) : null;
             this.value = typeof data.value === 'number' ? Math.round(data.value * 100) / 100 : data.value;
-            this.count = data.count;
-            this.minValue = data.min_value;
-            this.maxValue = data.max_value;
+            this.count = data.count ?? 0;
+            this.minValue = data.min_value ?? 0;
+            this.maxValue = data.max_value ?? 0;
             this.isAggregated = true;
         } else {
             // Standard response format

@@ -39,6 +39,14 @@
     }
 }
 
+/* Title with an inline element next to it (e.g. a status badge) */
+.page-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+}
+
 .page-header p {
     font-size: 0.875rem;
     color: #94a3b8;

@@ -1,0 +1,137 @@
+/* Back link above the station title */
+.history-back {
+    display: inline-block;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    color: #94a3b8;
+    text-decoration: none;
+}
+
+.history-back:hover {
+    color: white;
+}
+
+/* Global range switcher (segmented pills, same look as Chart's .time-btn) */
+.history-range-switcher {
+    flex-wrap: wrap;
+}
+
+.range-btn {
+    padding: 0.375rem 0.75rem;
+    background-color: rgb(55, 65, 81);
+    color: white;
+    border: none;
+    border-radius: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+}
+
+.range-btn:hover {
+    background-color: rgb(71, 85, 105);
+}
+
+.range-btn.active {
+    background-color: rgb(59, 130, 246);
+}
+
+/* Chart panels need more width than metric widgets: 1 column, 2 from 1024px */
+.widgets-grid--charts {
+    grid-template-columns: 1fr;
+}
+
+@media (min-width: 1024px) {
+    .widgets-grid--charts {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+/* Range switch in flight */
+.history-page.is-loading .widgets-grid--charts {
+    opacity: 0.5;
+    transition: opacity 0.2s ease;
+}
+
+.history-page.is-loading .range-btn {
+    cursor: wait;
+}
+
+/* History trigger on metric widgets (station detail, dashboard) */
+.widget-container.has-history {
+    cursor: pointer;
+}
+
+.widget-history-btn {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: rgba(30, 41, 59, 0.6);
+    border: none;
+    border-radius: 0.5rem;
+    color: #94a3b8;
+    cursor: pointer;
+    opacity: 0.7;
+    transition: opacity 0.2s, color 0.2s, background-color 0.2s;
+}
+
+.widget-history-btn .icon-medium {
+    width: 1rem;
+    height: 1rem;
+}
+
+.widget-container.has-history:hover .widget-history-btn,
+.widget-history-btn:focus-visible {
+    opacity: 1;
+    color: white;
+    background-color: rgba(59, 130, 246, 0.8);
+}
+
+/* Dashboard edit mode: the delete button owns the top-right corner */
+.widget-container:has(.widget-delete-btn) .widget-history-btn {
+    right: 3rem;
+}
+
+/* Single-sensor history modal */
+.history-modal {
+    width: 100%;
+    max-width: 48rem;
+    max-height: 100%;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    --history-plot-height: 18rem;
+    --history-plot-height-mobile: 14rem;
+}
+
+.history-modal-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+.history-modal-link {
+    font-size: 0.875rem;
+    color: #94a3b8;
+    text-decoration: none;
+}
+
+.history-modal-link:hover {
+    color: white;
+}
+
+/* Bottom sheet on phones */
+@media (max-width: 640px) {
+    .history-modal-overlay {
+        align-items: flex-end;
+        padding: 0.5rem;
+    }
+}

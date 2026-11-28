@@ -17,6 +17,7 @@ import {renderLoginView} from "./views/LoginView.js";
 import {renderLogoutView} from "./views/LogoutView.js";
 import {renderDashboardListView, handleReloadDashboards} from "./views/DashboardListView.js";
 import {renderDashboardDetailView, handleReloadDashboard} from "./views/DashboardDetailView.js";
+import {renderDashboardHistoryView} from "./views/DashboardHistoryView.js";
 
 document.addEventListener('DOMContentLoaded', () => {
     appConfig.init();
@@ -44,6 +45,10 @@ router
     .on('/dashboard/:id', (params) => {
         pullToRefreshManager.setReloadCallback(() => handleReloadDashboard({ id: params.id }));
         renderDashboardDetailView(params);
+    })
+    .on('/dashboard/:id/history', (params) => {
+        pullToRefreshManager.clearReloadCallback();
+        renderDashboardHistoryView(params);
     })
     .on('/widgets', (params) => {
         pullToRefreshManager.clearReloadCallback();

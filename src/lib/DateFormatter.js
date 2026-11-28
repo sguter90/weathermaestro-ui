@@ -146,6 +146,20 @@ class DateFormatter {
   }
 
   /**
+   * Short date/time label for chart axes, in the configured timezone and 12/24h format
+   * @param {Date} date The date to format
+   * @param {object} options Intl.DateTimeFormat options, e.g. {hour: '2-digit', minute: '2-digit'}
+   * @returns {string} Formatted label
+   */
+  formatAxis(date, options) {
+    return new Intl.DateTimeFormat(this.getLocale(), {
+      timeZone: uiConfigManager.getTimezone(),
+      hour12: String(uiConfigManager.getTimeFormat()) === '12',
+      ...options,
+    }).format(date);
+  }
+
+  /**
    * Formats a date as relative time (e.g., "2 minutes ago", "in 3 hours")
    * @param {Date} date The date to format
    * @param {Date} baseDate Optional base date to compare against (defaults to now)

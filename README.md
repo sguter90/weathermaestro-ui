@@ -21,10 +21,6 @@ Built with [Lit](https://lit.dev/) web components and [Vite](https://vitejs.dev/
 - 📱 Web App installation supported (PWA)
 - 🐳 Docker support for easy deployment
 
-## Roadmap
-
-- [ ] Advanced data visualization and charts
-
 ## Screenshots
 | Dashboard                                                                    | Station                                                                 | Settings                                                                  |
 |------------------------------------------------------------------------------|-------------------------------------------------------------------------|---------------------------------------------------------------------------|

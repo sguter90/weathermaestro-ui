@@ -129,3 +129,22 @@ export const UnitPresetList = {
         icon: '✈️'
     },
 }
+
+/** Chart color per unit type (history panels). */
+export const UNIT_COLORS = {
+    [UNIT_TEMPERATURE]: 'rgb(251, 191, 36)',      // amber
+    [UNIT_HUMIDITY]: 'rgb(34, 211, 238)',         // cyan
+    [UNIT_PRESSURE]: 'rgb(168, 85, 247)',         // purple
+    [UNIT_WIND_SPEED]: 'rgb(45, 212, 191)',       // teal
+    [UNIT_WIND_DIRECTION]: 'rgb(45, 212, 191)',   // teal
+    [UNIT_RAIN]: 'rgb(56, 189, 248)',             // sky
+    [UNIT_SOLAR_RADIATION]: 'rgb(250, 204, 21)',  // yellow
+    [UNIT_UV_INDEX]: 'rgb(251, 146, 60)',         // orange
+    [UNIT_CO2]: 'rgb(248, 113, 113)',             // red
+    [UNIT_NOISE]: 'rgb(244, 114, 182)',           // pink
+    [UNIT_VPD]: 'rgb(74, 222, 128)',              // green
+    [UNIT_BATTERY]: 'rgb(148, 163, 184)',         // slate
+    [UNIT_SIGNAL_STRENGTH]: 'rgb(148, 163, 184)', // slate
+};
+
+export const DEFAULT_UNIT_COLOR = 'rgb(59, 130, 246)'; // blue
